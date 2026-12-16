@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My daily goal tracker</title>
+<meta name="claude:search" content="A personal habit and fitness tracker. Log meals, calories, exercise, water, weight, reading, study time and daily priorities, with a focus timer and encouraging messages when targets are met. Green and marigold progress bars.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ef;--card:#fff;--ink:#143a31;--mut:#56706a;--line:#ccdad3;--go:#1f8a65;--sun:#f2b134;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f201c;--card:#172d27;--ink:#e6f1ec;--mut:#9bb5ac;--line:#2d473f;--go:#46c295;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f201c;--card:#172d27;--ink:#e6f1ec;--mut:#9bb5ac;--line:#2d473f;--go:#46c295;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:20px 14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+header,.wide{grid-column:1/-1}h1{font-size:2rem;margin:0;font-weight:800}h2{font-size:1.1rem;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+button{cursor:pointer;background:var(--go);border-color:var(--go);color:var(--bg)}
+.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;align-items:center}.row input{flex:1;width:80px}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:2px 0 10px}.bar i{display:block;height:100%;background:var(--go)}.bar.done i{background:var(--sun)}
+ul{padding:0;margin:0;list-style:none}li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}li button{padding:0 8px;background:none;color:var(--mut);border:0}
+button:active{transform:scale(.94)}#glasses{width:100%}#glasses button{background:none;border:0;padding:2px;font-size:1.5rem;opacity:.25}#glasses button.on{opacity:1}
+.bit{position:fixed;top:-20px;pointer-events:none;animation:fall 2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}@media(prefers-reduced-motion:reduce){.bit{display:none}}
+section:nth-of-type(n){border-top:6px solid #1f8a65}section:nth-of-type(2){border-top-color:#e8663d}section:nth-of-type(3){border-top-color:#3b7dd8}section:nth-of-type(4){border-top-color:#9457c9}section:nth-of-type(5){border-top-color:#f2b134}section:nth-of-type(6){border-top-color:#d6487e}
+header{background:linear-gradient(100deg,#145c48,#3b5fa8,#8a3f8f);color:#fff;border-radius:14px;padding:16px}header small{color:#fff}select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px}svg{width:100%;height:auto;display:block}
+small{color:var(--mut)}s{color:var(--mut)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:var(--sun);color:#24190a;padding:14px 18px;border-radius:14px;font-weight:800;display:none}
+</style></head><body>
+<main>
+<header><h1>Small wins, every day</h1><div id="date"></div><small id="streak"></small></header>
+<section class="wide"><h2>Today and this week</h2><div id="bars"></div></section>
+<section><h2>Food</h2><div class="row"><input id="fn" placeholder="Meal" aria-label="Meal"><input id="fc" type="number" min="1" placeholder="kcal" aria-label="Calories"><button data-a="food">Add meal</button></div><ul id="foods"></ul>
+<div class="row"><span>Tap your water glasses:</span><div id="glasses"></div><button data-a="close">Finish food log</button></div></section>
+<section><h2>Exercise and activity</h2><small>Suggested week: Mon and Thu strength, Tue and Fri brisk walk or cycling, Sat sport or a long walk, Wed and Sun rest or stretching.</small>
+<div class="row"><input id="mn" placeholder="Activity" aria-label="Activity"><input id="mm" type="number" min="1" placeholder="min" aria-label="Minutes"><button data-a="move">Add activity</button></div><div class="row">Quick add: <button data-q="Walk|30">🚶 Walk 30</button><button data-q="Strength|40">🏋️ Strength 40</button><button data-q="Cycling|30">🚴 Cycle 30</button><button data-q="Yoga|20">🧘 Yoga 20</button></div><ul id="moves"></ul></section>
+<section><h2>Weight</h2><div class="row"><input id="wt" type="number" step="0.1" min="30" placeholder="Today’s kg" aria-label="Weight in kg"><button data-a="weigh">Save weight</button></div><div id="weight"></div></section>
+<section><h2>Study and reading</h2><div class="row"><input id="sm" type="number" min="1" placeholder="Study minutes" aria-label="Study minutes"><button data-a="study">Add study</button></div>
+<div class="row"><button data-s="15">+15 min</button><button data-s="30">+30 min</button><button data-s="60">+1 hour</button></div>
+<div class="row"><button data-a="timer" id="tb">Start 25-minute focus</button><b id="clock"></b></div><div class="row"><button data-a="read">I read today</button></div></section>
+<section class="wide"><h2>Top 3 priorities today</h2><div class="row"><input id="tk" placeholder="One thing that matters" aria-label="Priority"><button data-a="task">Add priority</button></div><ul id="tasks"></ul></section>
+<section><h2>Sleep, steps and mood</h2><div class="row"><input id="sl" type="number" min="0" max="24" step="0.5" placeholder="Sleep hours" aria-label="Sleep hours"><input id="st" type="number" min="0" placeholder="Steps" aria-label="Steps"></div><div class="row"><select id="mo" aria-label="Mood"><option value="">Mood today</option><option>😀 Great</option><option>🙂 Good</option><option>😐 Okay</option><option>😔 Low</option></select></div><div class="row"><input id="nt" placeholder="One good thing from today" aria-label="One good thing"></div></section>
+<section class="wide"><h2>My trends, last 14 days</h2><div id="trends"></div></section>
+<section class="wide"><h2>My targets</h2><div class="row"><label>Daily kcal <input id="gc" type="number" min="1200"></label><label>Active minutes <input id="gm" type="number" min="10"></label></div><small>1400 kcal is about 600 below a maintenance of 2000. Check with a doctor or dietitian that it suits your body. About 0.5 kg a week is a steady pace, so 10 kg takes roughly 5 months. Data stays in this browser.</small></section>
+</main><div id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),KEY='wins-v1';
+let S={days:{},w:[],cal:1400,min:30,hit:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(!S.v2){S.cal=1400;S.v2=1}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const day=k=>S.days[k]||(S.days[k]={food:[],moves:[],study:0,read:0,water:0,tasks:[],closed:0});
+const sum=(a,f)=>a.reduce((t,x)=>t+x[f],0);
+const week=()=>{const d=new Date(),n=(d.getDay()+6)%7;return Array.from({length:n+1},(_,i)=>{const x=new Date();x.setDate(x.getDate()-i);return S.days[iso(x)]}).filter(Boolean)};
+let tt;function toast(m){$('toast').textContent=m;$('toast').style.display='block';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',5000)}
+function party(){for(let i=0;i<30;i++){const p=document.createElement('span');p.className='bit';p.textContent=['🎉','⭐','💚','✨'][i%4];p.style.left=Math.random()*95+'%';p.style.animationDelay=Math.random()*.6+'s';document.body.append(p);setTimeout(()=>p.remove(),2800)}}
+function cheer(id,m){if(!S.hit[id]){S.hit[id]=1;toast('🎉 '+m);party()}}
+function li(box,text,i,type,done){const l=document.createElement('li'),s=document.createElement(done?'s':'span');s.textContent=text;l.append(s);
+if(type==='tasks'){const b=document.createElement('button');b.textContent=done?'↺':'✓';b.ariaLabel='Toggle done';b.onclick=()=>{const t=day(today()).tasks[i];t.done=!t.done;render()};l.append(b)}
+const x=document.createElement('button');x.textContent='✕';x.ariaLabel='Remove';x.onclick=()=>{day(today())[type].splice(i,1);render()};l.append(x);$(box).append(l)}
+function chart(name,color,get){const v=Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return get(iso(d))});const have=v.filter(x=>x>0);if(!have.length)return `<p><b>${name}</b><br><small>Log this to see your trend.</small></p>`;
+const lo=Math.min(...have),hi=Math.max(...have),pts=v.map((x,i)=>x>0?[10+i*44,hi===lo?45:75-(x-lo)/(hi-lo)*60]:null).filter(Boolean);
+return `<p><b>${name}</b> <small>low ${lo}, high ${hi}, latest ${have[have.length-1]}</small></p><svg viewBox="0 0 592 90" role="img" aria-label="${name} trend"><polyline fill="none" stroke="${color}" stroke-width="3" points="${pts.join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${color}"/>`).join('')}</svg>`}
+function render(){const k=today(),D=day(k),W=week();
+$('sl').value=D.sleep||'';$('st').value=D.steps||'';$('mo').value=D.mood||'';$('nt').value=D.note||'';
+const P=x=>S.days[x]||{food:[],moves:[]};
+$('trends').innerHTML=chart('Weight (kg)','#9457c9',x=>(S.w.find(w=>w.d===x)||{}).kg)+chart('Calories (kcal)','#e8663d',x=>sum(P(x).food,'c'))+chart('Active minutes','#3b7dd8',x=>sum(P(x).moves,'m'))+chart('Sleep (hours)','#1f8a65',x=>P(x).sleep)+chart('Steps','#d6487e',x=>P(x).steps);
+const mon=new Date();mon.setDate(mon.getDate()-(mon.getDay()+6)%7);const wk=iso(mon);
+const kcal=sum(D.food,'c'),mins=sum(D.moves,'m'),study=sum(W,'study'),reads=sum(W,'read'),workouts=W.filter(d=>sum(d.moves,'m')>=S.min).length;
+const bars=[['Calories eaten',kcal,S.cal,' kcal'],['Active minutes',mins,S.min,' min'],['Water',D.water,8,' glasses'],['Active days this week',workouts,4,''],['Study this week',+(study/60).toFixed(1),4,' h'],['Reading this week',reads,2,' sessions']];
+$('bars').innerHTML=bars.map((b,i)=>`<div>${b[0]}: <b>${b[1]} / ${b[2]}${b[3]}</b></div><div class="bar ${i&&b[1]>=b[2]?'done':''}"><i style="width:${Math.min(100,b[1]/b[2]*100)}%"></i></div>`).join('');
+if(mins>=S.min)cheer(k+'m','Good thing: you moved today. Your future self says thank you!');
+if(D.water>=8)cheer(k+'w','Eight glasses done. Nicely looked after!');
+if(workouts>=4)cheer(wk+'a','Four active days this week. That’s real consistency!');
+if(study>=240)cheer(wk+'s','4 hours of study done. Your brain levelled up!');
+if(reads>=2)cheer(wk+'r','Two reading sessions. You’re a reader who shows up!');
+if(D.tasks.length>=3&&D.tasks.every(t=>t.done))cheer(k+'t','All three priorities finished. What a day!');
+if(D.closed&&kcal>=1200&&kcal<=S.cal)cheer(k+'c','You logged your food and stayed on plan. Steady wins!');
+$('glasses').textContent='';for(let i=0;i<8;i++){const g=document.createElement('button');g.textContent='🥛';g.ariaLabel='Glass '+(i+1);g.className=i<D.water?'on':'';g.onclick=()=>{D.water=D.water===i+1?i:i+1;render()};$('glasses').append(g)}
+['foods','moves','tasks'].forEach(i=>$(i).textContent='');
+D.food.forEach((f,i)=>li('foods',f.n+', '+f.c+' kcal',i,'food'));
+D.moves.forEach((f,i)=>li('moves',f.n+', '+f.m+' min',i,'moves'));
+D.tasks.forEach((t,i)=>li('tasks',t.t,i,'tasks',t.done));
+if(S.w.length){const a=S.w[0].kg,b=S.w[S.w.length-1].kg,lost=+(a-b).toFixed(1);$('weight').innerHTML=`Start ${a} kg, now ${b} kg<br><b>${lost} of 10 kg lost</b><div class="bar ${lost>=10?'done':''}"><i style="width:${Math.max(0,Math.min(100,lost*10))}%"></i></div>`;
+for(let m=2;m<=10;m+=2)if(lost>=m)cheer('kg'+m,m===10?'10 kg! You did the whole thing. Be proud!':m+' kg down. Keep going, gently and steadily!')}
+let n=0;const d=new Date();const active=x=>x&&(x.food.length||x.moves.length||x.study||x.read);if(!active(D))d.setDate(d.getDate()-1);while(active(S.days[iso(d)])){n++;d.setDate(d.getDate()-1)}
+$('streak').textContent='Logging streak: '+n+(n===1?' day':' days');
+$('date').textContent=new Date().toDateString();$('gc').value=S.cal;$('gm').value=S.min;
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn’t save in this browser.')}}
+let end=0,timer;
+const acts={food:D=>{const n=$('fn').value.trim(),c=+$('fc').value;if(!n||!(c>0))return toast('Enter a meal and its calories.');D.food.push({n,c});$('fn').value=$('fc').value=''},
+move:D=>{const n=$('mn').value.trim(),m=+$('mm').value;if(!n||!(m>0))return toast('Enter an activity and minutes.');D.moves.push({n,m});$('mn').value=$('mm').value=''},
+water:D=>D.water++,close:D=>{D.closed=1;toast('Food log saved for today.')},
+weigh:()=>{const kg=+$('wt').value;if(!(kg>30))return toast('Enter your weight in kg.');const d=today();S.w=S.w.filter(x=>x.d!==d);S.w.push({d,kg});$('wt').value=''},
+study:D=>{const m=+$('sm').value;if(m>0){D.study+=m;$('sm').value=''}},
+read:D=>{D.read=1},
+task:D=>{const t=$('tk').value.trim();if(D.tasks.length>=3)return toast('Three is the limit. Finish or remove one.');if(t){D.tasks.push({t,done:false});$('tk').value=''}},
+timer:()=>{if(end){clearInterval(timer);end=0;$('clock').textContent='';$('tb').textContent='Start 25-minute focus';return}
+end=Date.now()+15e5;$('tb').textContent='Stop focus';timer=setInterval(()=>{const s=Math.ceil((end-Date.now())/1000);if(s<=0){clearInterval(timer);end=0;day(today()).study+=25;$('clock').textContent='';$('tb').textContent='Start 25-minute focus';toast('Focus session done. 25 minutes added!');render()}else $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)}};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{acts[b.dataset.a](day(today()));render()});
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const [n,m]=b.dataset.q.split('|');day(today()).moves.push({n,m:+m});toast(n+' added. Nice move!');render()});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{day(today()).study+=+b.dataset.s;toast('Study time added. Keep it up!');render()});
+Object.entries({sl:'sleep',st:'steps',mo:'mood',nt:'note'}).forEach(([id,f])=>$(id).onchange=e=>{day(today())[f]=f==='sleep'||f==='steps'?+e.target.value:e.target.value;render()});
+$('gc').onchange=e=>{S.cal=Math.max(1200,+e.target.value||1400);render()};
+$('gm').onchange=e=>{S.min=Math.max(10,+e.target.value||30);render()};
+render();
+</script></body></html>
